@@ -553,7 +553,6 @@ var CONFIG = {
 
   function updateWorldDepth() {
     if (!world || !scenes.length) return;
-    var ratio = scenes.length > 1 ? currentScene / (scenes.length - 1) : 0;
     var activeTheme = scenes[currentScene] ? scenes[currentScene].getAttribute("data-theme") : "hero";
 
     world.classList.remove("deep", "deep-dark", "deep-light");
@@ -566,15 +565,25 @@ var CONFIG = {
       world.classList.add("deep-light");
     }
 
+    // Spatial camera coordinates (pan left / right / depth across the ONE shared sanctuary!)
+    var camera = [
+      { sx: 0,  sy: 0,  ss: 1.12, vx: 0,  vy: 0,  vs: 0.98 }, // 0 Hero (Center sanctuary)
+      { sx: -4, sy: -1, ss: 1.18, vx: -5, vy: 2,  vs: 1.06 }, // 1 Kutipan (Pan RIGHT)
+      { sx: 4,  sy: -2, ss: 1.2,  vx: 5,  vy: 4,  vs: 1.08 }, // 2 Mempelai (Pan LEFT)
+      { sx: 0,  sy: -3, ss: 1.24, vx: 0,  vy: 6,  vs: 1.12 }, // 3 Countdown (Depth center)
+      { sx: -5, sy: -2, ss: 1.22, vx: -6, vy: 5,  vs: 1.1  }, // 4 Galeri (Pan RIGHT)
+      { sx: 5,  sy: -2, ss: 1.22, vx: 6,  vy: 5,  vs: 1.12 }, // 5 Detail Acara (Pan LEFT)
+      { sx: -4, sy: -3, ss: 1.24, vx: -4, vy: 7,  vs: 1.14 }, // 6 Amplop (Pan RIGHT)
+      { sx: 0,  sy: -4, ss: 1.26, vx: 0,  vy: 8,  vs: 1.16 }  // 7 RSVP & Penutup (Center)
+    ];
+    var cam = camera[currentScene] || camera[0];
+
     if (!prefersReduced) {
       if (wSky) {
-        var skyScale = 1.02 + ratio * 0.16;
-        wSky.style.transform = "scale(" + skyScale.toFixed(3) + ")";
+        wSky.style.transform = "translate3d(" + cam.sx + "%, " + cam.sy + "%, 0) scale(" + cam.ss + ")";
       }
       if (wVenue) {
-        var venueScale = 0.96 + ratio * 0.24;
-        var venueY = 6 - (currentScene === 0 ? 6 : 0) + ratio * 8;
-        wVenue.style.transform = "translate3d(-50%, " + venueY.toFixed(1) + "%, 0) scale(" + venueScale.toFixed(3) + ")";
+        wVenue.style.transform = "translate3d(calc(-50% + " + cam.vx + "%), " + cam.vy + "%, 0) scale(" + cam.vs + ")";
       }
     }
   }

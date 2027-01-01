@@ -12,7 +12,7 @@
 <link rel="preload" as="image" href="assets/layer-venue.png">
 <link rel="preload" as="image" href="assets/layer-garland.png">
 <link rel="preload" as="image" href="assets/layer-petal.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body class="locked">
 
@@ -60,12 +60,10 @@
     </div>
   </section>
 
-  <!-- Scene 1: Kutipan Pembuka -->
-  <section class="scene light after" id="kutipan" data-label="Kutipan" data-theme="light">
-    <img class="floral-corner tl png-slot" data-optional-src="assets/bunga-bawah.png" style="opacity:0.4;transform:scale(0.85)" alt="" aria-hidden="true">
-    <img class="floral-corner br png-slot" data-optional-src="assets/bunga-bawah.png" style="opacity:0.4" alt="" aria-hidden="true">
+  <!-- Scene 1: Kutipan Pembuka (Floating Right Room) -->
+  <section class="scene light after" id="kutipan" data-label="Kutipan" data-theme="light" data-dir="right">
     <div class="scene-inner">
-      <div class="container quote-box reveal">
+      <div class="float-card quote-box reveal">
         <span class="eyebrow">Bismillahirrahmanirrahim</span>
         <img class="floral-divider png-slot" data-optional-src="assets/divider.png" data-ready-parent-class="has-png-divider" alt="" aria-hidden="true">
         <div class="orn-line" aria-hidden="true"><span></span></div>
@@ -73,17 +71,15 @@
           &ldquo;Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.&rdquo;
         </p>
         <p class="quote-src">QS. Ar-Rum : 21</p>
-        <button type="button" class="scene-cue" data-goto-next>Lanjut ↓</button>
+        <button type="button" class="scene-cue" data-goto-next>Mempelai ↓</button>
       </div>
     </div>
   </section>
 
-  <!-- Scene 2: Mempelai -->
-  <section class="scene light-alt after" id="mempelai" data-label="Mempelai" data-theme="light">
-    <img class="floral-corner bl png-slot" data-optional-src="assets/bunga-bawah.png" alt="" aria-hidden="true">
-    <img class="floral-corner br png-slot" data-optional-src="assets/bunga-bawah.png" alt="" aria-hidden="true">
+  <!-- Scene 2: Mempelai (Floating Left Room) -->
+  <section class="scene light-alt after" id="mempelai" data-label="Mempelai" data-theme="light" data-dir="left">
     <div class="scene-inner">
-      <div class="container">
+      <div class="float-card couple-glass">
         <div class="reveal">
           <span class="eyebrow">Mempelai</span>
           <h2>Dua Hati, Satu Tujuan</h2>
@@ -118,10 +114,10 @@
     </div>
   </section>
 
-  <!-- Scene 3: Countdown -->
-  <section class="scene countdown-sec after" id="countdown" data-label="Countdown" data-theme="dark" aria-label="Hitung mundur hari pernikahan">
+  <!-- Scene 3: Countdown (Floating Center Depth Room) -->
+  <section class="scene countdown-sec after" id="countdown" data-label="Countdown" data-theme="dark" data-dir="depth" aria-label="Hitung mundur hari pernikahan">
     <div class="scene-inner">
-      <div class="container reveal">
+      <div class="float-card dark-glass reveal">
         <span class="eyebrow">Menuju Hari Bahagia</span>
         <h2>Hitung Mundur</h2>
         <div class="cd-grid">
@@ -136,25 +132,26 @@
     </div>
   </section>
 
-  <!-- Scene 4: Galeri -->
-  <section class="scene gal after" id="galeri" data-label="Galeri" data-theme="dark" aria-label="Galeri foto">
-    <div class="gal-bg" id="gal-bg"></div>
-    <div class="scene-inner gal-inner">
-      <div class="reveal" style="padding:0 1.4rem">
-        <span class="eyebrow">Galeri</span>
-        <h2>Perjalanan Kami</h2>
-        <p class="gal-lead">Dari dua jalan yang berbeda, kami dipertemukan menuju satu tujuan. Inilah sebagian potongan perjalanan kami.</p>
+  <!-- Scene 4: Galeri (Floating Right Room) -->
+  <section class="scene gal after" id="galeri" data-label="Galeri" data-theme="dark" data-dir="right" aria-label="Galeri foto">
+    <div class="scene-inner">
+      <div class="float-card dark-glass wide-glass">
+        <div class="reveal" style="padding:0 1.2rem">
+          <span class="eyebrow">Galeri</span>
+          <h2>Perjalanan Kami</h2>
+          <p class="gal-lead">Dari dua jalan yang berbeda, kami dipertemukan menuju satu tujuan. Inilah sebagian potongan perjalanan kami.</p>
+        </div>
+        <div id="gal-rows" style="width:100%"></div>
+        <p class="gal-hint">Ketuk foto untuk memperbesar</p>
+        <button type="button" class="scene-cue on-dark" data-goto-next>Detail Acara ↓</button>
       </div>
-      <div id="gal-rows" style="width:100%"></div>
-      <p class="gal-hint">Ketuk foto untuk memperbesar</p>
-      <button type="button" class="scene-cue on-dark" data-goto-next>Detail Acara ↓</button>
     </div>
   </section>
 
-  <!-- Scene 5: Detail Acara -->
-  <section class="scene light after" id="detail" data-label="Acara" data-theme="light">
+  <!-- Scene 5: Detail Acara (Floating Left Room — fixed width!) -->
+  <section class="scene light after" id="detail" data-label="Acara" data-theme="light" data-dir="left">
     <div class="scene-inner">
-      <div class="container">
+      <div class="float-card">
         <div class="reveal">
           <span class="eyebrow">Waktu &amp; Tempat</span>
           <h2>Detail Acara</h2>
@@ -174,10 +171,10 @@
     </div>
   </section>
 
-  <!-- Scene 6: Amplop Digital -->
-  <section class="scene gift-sec after" id="hadiah" data-label="Hadiah" data-theme="dark">
+  <!-- Scene 6: Amplop Digital (Floating Right Room) -->
+  <section class="scene gift-sec after" id="hadiah" data-label="Hadiah" data-theme="dark" data-dir="right">
     <div class="scene-inner">
-      <div class="container reveal">
+      <div class="float-card dark-glass reveal">
         <span class="eyebrow">Tanda Kasih</span>
         <h2>Amplop Digital</h2>
         <p class="gift-lead">Doa restu Anda merupakan karunia terindah bagi kami. Namun jika memberi adalah ungkapan tanda kasih, Anda dapat menyampaikannya secara digital.</p>
@@ -190,17 +187,17 @@
     </div>
   </section>
 
-  <!-- Scene 7: RSVP, Ucapan & Penutup -->
-  <section class="scene light after" id="rsvp" data-label="RSVP" data-theme="light">
+  <!-- Scene 7: RSVP, Ucapan & Penutup (Floating Center Depth Room) -->
+  <section class="scene light after" id="rsvp" data-label="RSVP" data-theme="light" data-dir="depth">
     <div class="scene-inner flush">
-      <div class="container">
+      <div class="float-card">
         <div class="reveal">
           <span class="eyebrow">Konfirmasi</span>
           <h2>RSVP &amp; Doa Ucapan</h2>
           <p class="couple-lead" style="margin-bottom:0">Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
         </div>
 
-        <form class="rsvp-card reveal" id="rsvp-form">
+        <form class="rsvp-card reveal" id="rsvp-form" style="padding:1.2rem 1rem;margin-top:1.2rem">
           <div class="field">
             <label for="rsvp-name">Nama Tamu</label>
             <input id="rsvp-name" type="text" placeholder="Masukkan nama Anda" required>
@@ -273,6 +270,6 @@
 <!-- Toast -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
