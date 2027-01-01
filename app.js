@@ -539,51 +539,203 @@ var CONFIG = {
   }
   initParticles();
 
-  // ---- Scroll Reveal Observer (Directional + Staggered) ----
-  var revealObs = null;
-  function observeReveals() {
-    var selector = ".reveal, .reveal-left, .reveal-right, .reveal-zoom";
-    if (!("IntersectionObserver" in window)) {
-      document.querySelectorAll(selector).forEach(function (el) { el.classList.add("in"); });
-      return;
-    }
-    revealObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          revealObs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.14 });
-    document.querySelectorAll(selector).forEach(function (el) {
-      revealObs.observe(el);
-    });
-  }
-
-  // ---- Gold Reading Progress Bar & Gentle Hero Parallax ----
+  // ---- 3D Z-Depth Scene Engine ("Masuk ke Dalam") + 4-Layer World Parallax ----
+  var scenes = Array.prototype.slice.call(document.querySelectorAll("main.stage .scene"));
+  var dotsWrap = document.getElementById("scene-dots");
   var progressBar = document.getElementById("scroll-progress");
-  var heroFrame = document.querySelector(".hero-frame");
+  var world = document.getElementById("world");
+  var wSky = document.getElementById("w-sky");
+  var wVenue = document.getElementById("w-venue");
   var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var ticking = false;
+  var currentScene = 0;
+  var isTransitioning = false;
+  var gateOpened = false;
 
-  function onScrollMotion() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      var scrollY = window.scrollY || window.pageYOffset || 0;
-      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (progressBar) {
-        var ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-        progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  function updateWorldDepth() {
+    if (!world || !scenes.length) return;
+    var ratio = scenes.length > 1 ? currentScene / (scenes.length - 1) : 0;
+    var activeTheme = scenes[currentScene] ? scenes[currentScene].getAttribute("data-theme") : "hero";
+
+    world.classList.remove("deep", "deep-dark", "deep-light");
+    if (currentScene >= 1) {
+      world.classList.add("deep");
+    }
+    if (activeTheme === "dark") {
+      world.classList.add("deep-dark");
+    } else if (activeTheme === "light") {
+      world.classList.add("deep-light");
+    }
+
+    if (!prefersReduced) {
+      if (wSky) {
+        var skyScale = 1.02 + ratio * 0.16;
+        wSky.style.transform = "scale(" + skyScale.toFixed(3) + ")";
       }
-      if (heroFrame && !prefersReduced && scrollY < window.innerHeight * 1.2) {
-        var shift = Math.min(54, scrollY * 0.12);
-        heroFrame.style.marginTop = shift.toFixed(1) + "px";
+      if (wVenue) {
+        var venueScale = 0.96 + ratio * 0.24;
+        var venueY = 6 - (currentScene === 0 ? 6 : 0) + ratio * 8;
+        wVenue.style.transform = "translate3d(-50%, " + venueY.toFixed(1) + "%, 0) scale(" + venueScale.toFixed(3) + ")";
       }
-      ticking = false;
+    }
+  }
+
+  // Build vertical progress dots
+  if (dotsWrap && scenes.length) {
+    dotsWrap.innerHTML = scenes.map(function (sc, idx) {
+      var label = sc.getAttribute("data-label") || ("Babak " + (idx + 1));
+      return '<button type="button" class="scene-dot' + (idx === 0 ? ' active' : '') +
+        '" data-idx="' + idx + '" aria-label="Ke ' + label + '" title="' + label + '"></button>';
+    }).join("");
+    dotsWrap.querySelectorAll(".scene-dot").forEach(function (dot) {
+      dot.addEventListener("click", function () {
+        goToScene(Number(dot.getAttribute("data-idx")));
+      });
     });
   }
-  window.addEventListener("scroll", onScrollMotion, { passive: true });
+
+  function revealSceneChildren(sceneEl, show) {
+    var items = sceneEl.querySelectorAll(".reveal, .reveal-left, .reveal-right, .reveal-zoom");
+    items.forEach(function (el) {
+      if (show) el.classList.add("in");
+      else el.classList.remove("in");
+    });
+  }
+
+  function updateProgressUI() {
+    if (progressBar && scenes.length) {
+      var ratio = (currentScene + 1) / scenes.length;
+      progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    }
+    if (dotsWrap) {
+      dotsWrap.querySelectorAll(".scene-dot").forEach(function (dot, i) {
+        dot.classList.toggle("active", i === currentScene);
+      });
+    }
+    var activeId = scenes[currentScene] ? scenes[currentScene].id : "";
+    document.querySelectorAll(".dock a[data-scene-target]").forEach(function (a) {
+      var target = a.getAttribute("data-scene-target");
+      a.classList.toggle("active", target === activeId);
+    });
+  }
+
+  function goToScene(nextIdx) {
+    if (!scenes.length) return;
+    nextIdx = Math.max(0, Math.min(scenes.length - 1, nextIdx));
+    if (nextIdx === currentScene || isTransitioning) return;
+
+    isTransitioning = true;
+    currentScene = nextIdx;
+
+    scenes.forEach(function (sc, i) {
+      sc.classList.remove("before", "active", "after");
+      if (i < currentScene) {
+        sc.classList.add("before");
+        revealSceneChildren(sc, false);
+      } else if (i === currentScene) {
+        sc.classList.add("active");
+        var inner = sc.querySelector(".scene-inner");
+        if (inner) inner.scrollTop = 0;
+        setTimeout(function () { revealSceneChildren(sc, true); }, 180);
+      } else {
+        sc.classList.add("after");
+        revealSceneChildren(sc, false);
+      }
+    });
+
+    updateProgressUI();
+    updateWorldDepth();
+
+    setTimeout(function () {
+      isTransitioning = false;
+    }, prefersReduced ? 50 : 780);
+  }
+
+  function canInnerScroll(dir) {
+    var sc = scenes[currentScene];
+    if (!sc) return false;
+    var inner = sc.querySelector(".scene-inner");
+    if (!inner) return false;
+    var maxScroll = inner.scrollHeight - inner.clientHeight;
+    if (maxScroll <= 6) return false;
+    if (dir > 0) return inner.scrollTop < maxScroll - 6;
+    if (dir < 0) return inner.scrollTop > 6;
+    return false;
+  }
+
+  // Next-scene cue buttons inside each scene
+  document.querySelectorAll("[data-goto-next]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      goToScene(currentScene + 1);
+    });
+  });
+
+  // Dock quick jump links
+  document.querySelectorAll(".dock a[data-scene-target]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var targetId = a.getAttribute("data-scene-target");
+      var idx = scenes.findIndex(function (sc) { return sc.id === targetId; });
+      if (idx >= 0) goToScene(idx);
+    });
+  });
+
+  // Mouse wheel navigation (debounced)
+  var wheelLock = 0;
+  window.addEventListener("wheel", function (e) {
+    if (!gateOpened || (lb && lb.classList.contains("open"))) return;
+    if (Math.abs(e.deltaY) < 18) return;
+    var dir = e.deltaY > 0 ? 1 : -1;
+    if (canInnerScroll(dir)) return;
+    var now = Date.now();
+    if (now - wheelLock < 750) return;
+    wheelLock = now;
+    goToScene(currentScene + dir);
+  }, { passive: true });
+
+  // Touch swipe navigation for mobile
+  var touchStartY = 0;
+  var touchStartX = 0;
+  window.addEventListener("touchstart", function (e) {
+    if (!gateOpened || !e.touches.length) return;
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  window.addEventListener("touchend", function (e) {
+    if (!gateOpened || (lb && lb.classList.contains("open")) || !e.changedTouches.length) return;
+    // Ignore horizontal marquee swipes inside gallery photos
+    if (e.target.closest && e.target.closest(".mq")) return;
+    var dy = touchStartY - e.changedTouches[0].clientY;
+    var dx = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
+    var dir = dy > 0 ? 1 : -1;
+    if (canInnerScroll(dir)) return;
+    goToScene(currentScene + dir);
+  }, { passive: true });
+
+  // Keyboard navigation
+  document.addEventListener("keydown", function (e) {
+    if (!gateOpened || (lb && lb.classList.contains("open"))) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === "ArrowDown" || e.key === "PageDown") {
+      e.preventDefault();
+      goToScene(currentScene + 1);
+    } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+      e.preventDefault();
+      goToScene(currentScene - 1);
+    }
+  });
+
+  function observeReveals() {
+    if (scenes[0]) revealSceneChildren(scenes[0], true);
+    updateProgressUI();
+    updateWorldDepth();
+  }
+
+  function initDockSpy() {
+    updateProgressUI();
+  }
 
   // ---- Classy Champagne Gold Confetti Burst (RSVP Celebration) ----
   function launchConfetti() {
@@ -641,29 +793,6 @@ var CONFIG = {
       }
     }
     requestAnimationFrame(step);
-  }
-
-  // ---- Bottom Dock Active State ----
-  function initDockSpy() {
-    var dockLinks = document.querySelectorAll(".dock a[href^='#']");
-    if (!dockLinks.length || !("IntersectionObserver" in window)) return;
-    var mapLinks = {};
-    dockLinks.forEach(function (a) {
-      var id = a.getAttribute("href").slice(1);
-      mapLinks[id] = a;
-    });
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && mapLinks[entry.target.id]) {
-          dockLinks.forEach(function (a) { a.classList.remove("active"); });
-          mapLinks[entry.target.id].classList.add("active");
-        }
-      });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    Object.keys(mapLinks).forEach(function (id) {
-      var sec = document.getElementById(id);
-      if (sec) spy.observe(sec);
-    });
   }
 
   // ---- Music ----
@@ -753,19 +882,24 @@ var CONFIG = {
     buildGallery();
 
     setTimeout(function () {
+      if (world) {
+        world.classList.add("awake");
+        world.classList.add("parted");
+      }
       main.classList.add("show");
       observeReveals();
-    }, 900);
+    }, 650);
 
     setTimeout(function () {
       gate.classList.add("done");
     }, 1850);
 
     setTimeout(function () {
+      gateOpened = true;
       document.body.classList.remove("locked");
       if (dock) dock.classList.add("show");
+      if (dotsWrap) dotsWrap.classList.add("show");
       initDockSpy();
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }, 2400);
+    }, 2200);
   });
 })();
