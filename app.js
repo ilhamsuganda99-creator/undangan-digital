@@ -656,7 +656,7 @@ var CONFIG = {
 
     setTimeout(function () {
       isTransitioning = false;
-    }, prefersReduced ? 50 : 780);
+    }, prefersReduced ? 50 : 1150);
   }
 
   function canInnerScroll(dir) {
@@ -696,7 +696,7 @@ var CONFIG = {
     var dir = e.deltaY > 0 ? 1 : -1;
     if (canInnerScroll(dir)) return;
     var now = Date.now();
-    if (now - wheelLock < 750) return;
+    if (now - wheelLock < 1100) return;
     wheelLock = now;
     goToScene(currentScene + dir);
   }, { passive: true });
