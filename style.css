@@ -48,6 +48,7 @@ html {
   background: var(--navy-deep);
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -56,8 +57,10 @@ body {
   font-family: var(--sans);
   font-weight: 300;
   line-height: 1.75;
+  height: 100vh;
   height: 100svh;
   overflow: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -240,12 +243,13 @@ body:not(.locked) .scroll-progress {
 }
 
 #w-venue {
+  position: absolute;
+  inset: auto;
   left: 50%;
-  top: auto;
   bottom: -2%;
-  right: auto;
   width: min(620px, 112vw);
   height: auto;
+  max-width: none;
   transform: translate3d(-50%, 6%, 0) scale(0.96);
   opacity: 0.98;
   transition: transform 1.35s cubic-bezier(.22, .72, .22, 1), opacity 1s ease, filter 1s ease;
@@ -254,12 +258,13 @@ body:not(.locked) .scroll-progress {
 }
 
 #w-garland {
+  position: absolute;
+  inset: auto;
   left: 50%;
   top: -8px;
-  right: auto;
-  bottom: auto;
   width: min(760px, 114vw);
   height: auto;
+  max-width: none;
   transform: translate3d(-50%, -18%, 0) scale(1.08);
   transform-origin: top center;
   opacity: 0;
