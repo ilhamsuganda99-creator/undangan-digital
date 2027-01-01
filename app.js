@@ -378,24 +378,23 @@ var CONFIG = {
       };
     }
 
-    for (var i = 0; i < 18; i++) petals.push(spawnPetal(false));
-    for (var j = 0; j < 4; j++) clouds.push(spawnCloud(true));
+    for (var i = 0; i < 12; i++) petals.push(spawnPetal(false));
+    for (var j = 0; j < 2; j++) clouds.push(spawnCloud(true));
 
     // Called every time the invitation moves into a new chapter!
     triggerChapterSweep = function (chapterIdx) {
       var fromLeft = chapterIdx % 2 === 1;
-      var count = 3;
-      for (var k = 0; k < count; k++) {
+      for (var k = 0; k < 2; k++) {
         birds.push(spawnBird(fromLeft, h * (0.16 + Math.random() * 0.28)));
       }
-      // Extra petal breeze burst
-      for (var m = 0; m < 8; m++) {
+      // Subtle petal breeze burst
+      for (var m = 0; m < 5; m++) {
         var np = spawnPetal(true);
-        np.vy += 0.9 + Math.random() * 0.8;
-        np.vx += fromLeft ? 1.2 : -1.2;
+        np.vy += 0.8 + Math.random() * 0.6;
+        np.vx += fromLeft ? 1.1 : -1.1;
         petals.push(np);
       }
-      if (petals.length > 42) petals.splice(0, petals.length - 42);
+      if (petals.length > 22) petals.splice(0, petals.length - 22);
       // Soft passing cloud wisp across the screen
       var c = spawnCloud(false);
       c.x = fromLeft ? -c.w : w + 40;
@@ -407,6 +406,7 @@ var CONFIG = {
     };
 
     function draw() {
+      if (document.hidden) { requestAnimationFrame(draw); return; }
       ctx.clearRect(0, 0, w, h);
 
       // Soft misty drifting clouds
@@ -625,26 +625,25 @@ var CONFIG = {
       wFlowersR.style.opacity = flOp.toFixed(3);
     }
 
-    // Morph each chapter smoothly with blur + drift + opacity (stoppable anywhere!)
+    // Morph each chapter smoothly with GPU-only transform + opacity (no heavy blur!)
     var bestIdx = 0, bestOp = -1;
     chapters.forEach(function (ch, idx) {
       if (!ch.el) return;
-      var op = 0, x = 0, y = 0, blur = 12, scale = 0.94;
+      var op = 0, x = 0, y = 0, scale = 0.96;
       if (p >= ch.inStart && p <= ch.outEnd) {
         if (p < ch.peakA) {
           var tin = easeOut(clamp01((p - ch.inStart) / (ch.peakA - ch.inStart)));
           op = tin; x = lerp(ch.dx, 0, tin); y = lerp(ch.dy, 0, tin);
-          blur = lerp(11, 0, tin); scale = lerp(0.95, 1, tin);
+          scale = lerp(0.96, 1, tin);
         } else if (p <= ch.peakB) {
-          op = 1; x = 0; y = 0; blur = 0; scale = 1;
+          op = 1; x = 0; y = 0; scale = 1;
         } else {
           var tout = clamp01((p - ch.peakB) / (ch.outEnd - ch.peakB));
-          op = 1 - tout; x = lerp(0, -ch.dx * 0.7, tout); y = lerp(0, -ch.dy * 0.7, tout);
-          blur = lerp(0, 11, tout); scale = lerp(1, 1.05, tout);
+          op = 1 - tout; x = lerp(0, -ch.dx * 0.65, tout); y = lerp(0, -ch.dy * 0.65, tout);
+          scale = lerp(1, 1.04, tout);
         }
       }
       ch.el.style.opacity = op.toFixed(3);
-      ch.el.style.filter = blur < 0.2 ? "none" : "blur(" + blur.toFixed(1) + "px)";
       ch.el.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + scale.toFixed(3) + ")";
       ch.el.classList.toggle("is-live", op > 0.35);
       if (op > bestOp) { bestOp = op; bestIdx = idx; }
