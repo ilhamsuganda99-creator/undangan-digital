@@ -6,36 +6,28 @@ var CONFIG = {
   addressText: "Dusun Neglasari, Pekon Tanjung Agung, Kecamatan Pugung, Kabupaten Tanggamus, Lampung",
   waNumber: "6285773635232",
   coupleShort: "Ilham & Mariatul",
-  // Isi tanggal pasti format "YYYY-MM-DDTHH:MM:SS+07:00" jika sudah fix.
-  // Selama kosong, hitung mundur akan otomatis menuju estimasi awal Mei 2027.
-  countdownTarget: "",
+  countdownTarget: "", // contoh: "2027-05-15T08:00:00+07:00"
   couple: {
     groom: {
       fullName: "Ilham Suganda",
-      role: "Mempelai Pria",
       parents: "Putra dari Bapak ... & Ibu ...",
-      photo: "assets/groom.png", // opsional, otomatis pakai inisial jika belum ada
-      initials: "IS"
+      photo: "foto/1.JPG"
     },
     bride: {
       fullName: "Mariatul Kiptiyah",
-      role: "Mempelai Wanita",
       parents: "Putri dari Bapak ... & Ibu ...",
-      photo: "assets/bride.png", // opsional, otomatis pakai inisial jika belum ada
-      initials: "MK"
+      photo: "foto/2.JPG"
     }
   },
   events: [
-    { title: "Akad Nikah", icon: "✦", date: "", start: "", end: "" },
-    { title: "Resepsi",    icon: "❖", date: "", start: "", end: "" }
+    { title: "Akad Nikah", date: "", start: "", end: "" },
+    { title: "Resepsi",    date: "", start: "", end: "" }
   ],
-  // Isi data rekening/e-wallet saat siap ditampilkan.
   gifts: [
     // { bank: "BCA", number: "1234567890", name: "Ilham Suganda" },
     // { bank: "DANA", number: "085773635232", name: "Mariatul Kiptiyah" }
   ],
   musicSrc: "musik.mp3",
-  heroPhoto: "foto/1.JPG",
   photos: [
     "foto/1.JPG", "foto/2.JPG", "foto/3.JPG", "foto/4.JPG", "foto/5.JPG",
     "foto/6.JPG", "foto/7.JPG", "foto/8.JPG", "foto/9.JPG", "foto/10.jpg"
@@ -50,11 +42,10 @@ var CONFIG = {
 
   var guestEl = document.getElementById("guest");
   if (guestEl && guestName) guestEl.textContent = guestName;
-
   var rsvpNameInput = document.getElementById("rsvp-name");
   if (rsvpNameInput && guestName) rsvpNameInput.value = guestName;
 
-  // Helper Toast
+  // Toast helper
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
   function showToast(msg) {
@@ -62,18 +53,14 @@ var CONFIG = {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove("show");
-    }, 2400);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
   }
 
   function copyText(text, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
         showToast(label + " berhasil disalin");
-      }).catch(function () {
-        fallbackCopy(text, label);
-      });
+      }).catch(function () { fallbackCopy(text, label); });
     } else {
       fallbackCopy(text, label);
     }
@@ -86,113 +73,63 @@ var CONFIG = {
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try {
-      document.execCommand("copy");
-      showToast(label + " berhasil disalin");
-    } catch (err) {
-      showToast("Gagal menyalin, salin manual ya");
-    }
+    try { document.execCommand("copy"); showToast(label + " berhasil disalin"); }
+    catch (err) { showToast("Salin manual ya"); }
     document.body.removeChild(ta);
   }
 
-  // ---- Auto-detect optional PNG assets (tanpa broken icon) ----
-  function initOptionalPngs() {
-    var slots = document.querySelectorAll("img[data-optional-src]");
-    slots.forEach(function (img) {
-      var src = img.getAttribute("data-optional-src");
-      if (!src) return;
-      var probe = new Image();
-      probe.onload = function () {
-        img.src = src;
-        img.classList.add("is-ready");
-        var parentGroup = img.getAttribute("data-ready-parent-class");
-        if (parentGroup && img.parentElement) {
-          img.parentElement.classList.add(parentGroup);
-        }
-        var fallbackId = img.getAttribute("data-hide-fallback");
-        if (fallbackId) {
-          var fb = document.getElementById(fallbackId);
-          if (fb) fb.style.display = "none";
-        }
-      };
-      probe.onerror = function () {
-        // Biarkan tersembunyi rapi jika file PNG belum disuplai
-      };
-      probe.src = src;
-    });
+  // ---- Mempelai Info & Optional Custom Portraits ----
+  function initPortrait(imgId, optionalSrc, fallbackSrc) {
+    var el = document.getElementById(imgId);
+    if (!el) return;
+    var probe = new Image();
+    probe.onload = function () { el.src = optionalSrc; };
+    probe.onerror = function () { el.src = fallbackSrc; };
+    probe.src = optionalSrc;
   }
-  initOptionalPngs();
+  initPortrait("groom-photo", "assets/groom.png", CONFIG.couple.groom.photo);
+  initPortrait("bride-photo", "assets/bride.png", CONFIG.couple.bride.photo);
+  var gn = document.getElementById("groom-name");
+  var gp = document.getElementById("groom-parents");
+  var bn = document.getElementById("bride-name");
+  var bp = document.getElementById("bride-parents");
+  if (gn) gn.textContent = CONFIG.couple.groom.fullName;
+  if (gp) gp.textContent = CONFIG.couple.groom.parents;
+  if (bn) bn.textContent = CONFIG.couple.bride.fullName;
+  if (bp) bp.textContent = CONFIG.couple.bride.parents;
 
-  // ---- Hero Photo ----
-  var heroImg = document.getElementById("hero-photo");
-  if (heroImg && CONFIG.heroPhoto) {
-    heroImg.src = CONFIG.heroPhoto;
-  }
-
-  // ---- Mempelai Info ----
-  if (CONFIG.couple) {
-    var g = CONFIG.couple.groom;
-    var b = CONFIG.couple.bride;
-    var gName = document.getElementById("groom-name");
-    var gPar = document.getElementById("groom-parents");
-    var gInit = document.getElementById("groom-initials");
-    var bName = document.getElementById("bride-name");
-    var bPar = document.getElementById("bride-parents");
-    var bInit = document.getElementById("bride-initials");
-
-    if (gName) gName.textContent = g.fullName;
-    if (gPar) gPar.textContent = g.parents;
-    if (gInit) gInit.textContent = g.initials;
-    if (bName) bName.textContent = b.fullName;
-    if (bPar) bPar.textContent = b.parents;
-    if (bInit) bInit.textContent = b.initials;
-  }
-
-  // ---- Peta & Copy Alamat ----
+  // ---- Peta & Salin Alamat ----
   var map = document.getElementById("map");
   if (map && CONFIG.lat !== null && CONFIG.lng !== null) {
     map.href = "https://www.google.com/maps?q=" + CONFIG.lat + "," + CONFIG.lng;
     map.removeAttribute("aria-disabled");
-    var mapNote = document.getElementById("mapnote");
-    if (mapNote) {
-      mapNote.textContent = "Lokasi mengarah ke titik koordinat (" + CONFIG.plusCode + ").";
-    }
+    var mn = document.getElementById("mapnote");
+    if (mn) mn.textContent = "Titik koordinat (" + CONFIG.plusCode + ")";
   }
-
   var copyAddrBtn = document.getElementById("copy-addr");
-  if (copyAddrBtn) {
-    copyAddrBtn.addEventListener("click", function () {
-      copyText(CONFIG.addressText, "Alamat");
-    });
-  }
+  if (copyAddrBtn) copyAddrBtn.addEventListener("click", function () { copyText(CONFIG.addressText, "Alamat"); });
 
   // ---- Acara ----
   var MON = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   var DAY = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
   function p2(n) { return (n < 10 ? "0" : "") + n; }
   function fmtDate(s) {
-    var a = s.split("-");
-    var d = new Date(+a[0], +a[1] - 1, +a[2]);
+    var a = s.split("-"), d = new Date(+a[0], +a[1] - 1, +a[2]);
     return DAY[d.getDay()] + ", " + (+a[2]) + " " + MON[+a[1] - 1] + " " + a[0];
   }
-  function fmtTime(e) {
-    return e.start ? e.start.replace(":", ".") + (e.end ? " \u2013 " + e.end.replace(":", ".") : "") + " WIB" : "";
-  }
+  function fmtTime(e) { return e.start ? e.start.replace(":", ".") + (e.end ? " \u2013 " + e.end.replace(":", ".") : "") + " WIB" : ""; }
   function calLink(e) {
-    var d = e.date.replace(/-/g, "");
-    var s = (e.start || "09:00").split(":");
-    var en = e.end ? e.end.split(":") : [p2(+s[0] + 2), s[1]];
+    var d = e.date.replace(/-/g, ""), s = (e.start || "09:00").split(":"), en = e.end ? e.end.split(":") : [p2(+s[0] + 2), s[1]];
     return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
       encodeURIComponent(e.title + " " + CONFIG.coupleShort) +
       "&dates=" + d + "T" + s[0] + s[1] + "00/" + d + "T" + en[0] + en[1] +
       "00&ctz=Asia/Jakarta&location=" + encodeURIComponent(CONFIG.addressText);
   }
-
   var evBox = document.getElementById("events");
   var firstDated = null;
   if (evBox) {
     (CONFIG.events || []).forEach(function (e) {
-      var h = '<div class="ev reveal"><div class="ev-icon" aria-hidden="true">' + (e.icon || "✦") + '</div><h3>' + e.title + '</h3>';
+      var h = '<div class="ev-open"><h3>' + e.title + '</h3>';
       if (e.date) {
         if (!firstDated) firstDated = e;
         h += '<div class="when">' + fmtDate(e.date) + '<br>' + (fmtTime(e) || "Jam menyusul") + '</div>' +
@@ -203,12 +140,9 @@ var CONFIG = {
       evBox.insertAdjacentHTML("beforeend", h + '</div>');
     });
   }
-
   if (firstDated) {
-    var hdate = document.getElementById("hdate");
-    if (hdate) {
-      hdate.innerHTML = '<strong>' + fmtDate(firstDated.date) + '</strong><em>' + (fmtTime(firstDated) || "Jam menyusul") + '</em>';
-    }
+    var hd = document.getElementById("hdate");
+    if (hd) hd.innerHTML = fmtDate(firstDated.date) + '<em>' + (fmtTime(firstDated) || "Jam menyusul") + '</em>';
   }
 
   // ---- Countdown ----
@@ -216,33 +150,18 @@ var CONFIG = {
   var cdTarget = new Date(cdTargetStr).getTime();
   var cdNote = document.getElementById("cd-note");
   if (cdNote && !CONFIG.countdownTarget && !firstDated) {
-    cdNote.textContent = "Estimasi awal Mei 2027 — tanggal pasti akan segera diumumkan.";
+    cdNote.textContent = "Estimasi awal Mei 2027 — tanggal pasti segera menyusul.";
   }
-
   function updateCountdown() {
-    var now = Date.now();
-    var diff = Math.max(0, cdTarget - now);
-    var days = Math.floor(diff / 86400000);
-    var hrs = Math.floor((diff % 86400000) / 3600000);
-    var mins = Math.floor((diff % 3600000) / 60000);
-    var secs = Math.floor((diff % 60000) / 1000);
-
-    var dEl = document.getElementById("cd-days");
-    var hEl = document.getElementById("cd-hours");
-    var mEl = document.getElementById("cd-mins");
-    var sEl = document.getElementById("cd-secs");
-    if (dEl) dEl.textContent = p2(days);
-    if (hEl) hEl.textContent = p2(hrs);
-    if (mEl) mEl.textContent = p2(mins);
-    if (sEl) {
-      var nextSec = p2(secs);
-      if (sEl.textContent !== nextSec) {
-        sEl.textContent = nextSec;
-        sEl.classList.remove("tick");
-        void sEl.offsetWidth;
-        sEl.classList.add("tick");
-      }
-    }
+    var diff = Math.max(0, cdTarget - Date.now());
+    var d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    var dEl = document.getElementById("cd-days"), hEl = document.getElementById("cd-hours");
+    var mEl = document.getElementById("cd-mins"), sEl = document.getElementById("cd-secs");
+    if (dEl) dEl.textContent = p2(d);
+    if (hEl) hEl.textContent = p2(h);
+    if (mEl) mEl.textContent = p2(m);
+    if (sEl) sEl.textContent = p2(s);
   }
   updateCountdown();
   setInterval(updateCountdown, 1000);
@@ -250,213 +169,133 @@ var CONFIG = {
   // ---- Galeri Marquee + Lightbox ----
   var galleryUrls = [];
   var currentLbIndex = 0;
-
   function buildGallery() {
     var box = document.getElementById("gal-rows");
-    var bg = document.getElementById("gal-bg");
-    var urls = Array.isArray(CONFIG.photos) ? CONFIG.photos : [];
-    var loaded = [];
-    var finished = 0;
-
     if (!box) return;
-    if (!urls.length) {
-      renderGallery([]);
-      return;
-    }
-
+    var urls = Array.isArray(CONFIG.photos) ? CONFIG.photos : [];
+    var loaded = [], done = 0;
+    if (!urls.length) return;
     urls.forEach(function (path, index) {
       var img = new Image();
-      var resolvedUrl;
-      try {
-        resolvedUrl = new URL(path, document.baseURI).href;
-      } catch (err) {
-        finishOne();
-        return;
-      }
-      img.onload = function () {
-        loaded.push({ url: resolvedUrl, index: index });
-        finishOne();
-      };
-      img.onerror = function () {
-        finishOne();
-      };
-      img.src = resolvedUrl;
+      var resolved;
+      try { resolved = new URL(path, document.baseURI).href; } catch (e) { finish(); return; }
+      img.onload = function () { loaded.push({ url: resolved, index: index }); finish(); };
+      img.onerror = function () { finish(); };
+      img.src = resolved;
     });
-
-    function finishOne() {
-      finished++;
-      if (finished !== urls.length) return;
+    function finish() {
+      done++;
+      if (done !== urls.length) return;
       loaded.sort(function (a, b) { return a.index - b.index; });
-      galleryUrls = loaded.map(function (item) { return item.url; });
-      renderGallery(galleryUrls.slice());
-    }
-
-    function renderGallery(list) {
-      var demo = list.length === 0;
-      if (demo) {
-        for (var k = 1; k <= 8; k++) list.push(null);
-        if (bg) bg.style.backgroundImage = "";
-      } else {
-        if (bg) bg.style.backgroundImage = 'url("' + list[0] + '")';
-        while (list.length < 6) list = list.concat(list);
-      }
-
+      galleryUrls = loaded.map(function (it) { return it.url; });
+      var list = galleryUrls.slice();
+      while (list.length < 6) list = list.concat(list);
       var half = Math.ceil(list.length / 2);
       var second = list.slice(half).concat(list.slice(0, half)).reverse();
-
-      box.innerHTML =
-        makeGalleryRow(list, 232, Math.max(28, list.length * 7), false) +
-        makeGalleryRow(second, 168, Math.max(28, second.length * 9), true);
-
+      box.innerHTML = makeRow(list, 175, Math.max(28, list.length * 6), false) +
+                      makeRow(second, 132, Math.max(28, second.length * 8), true);
       box.querySelectorAll("button.ph[data-src]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var src = btn.getAttribute("data-src");
-          var idx = galleryUrls.indexOf(src);
+          var idx = galleryUrls.indexOf(btn.getAttribute("data-src"));
           openLightbox(idx >= 0 ? idx : 0);
         });
       });
     }
-
-    function makeGalleryRow(list, height, duration, reverse) {
-      var cards = list.map(function (url) {
-        if (!url) {
-          return '<div class="ph"><div class="dm">foto</div></div>';
-        }
-        return '<button type="button" class="ph" data-src="' + url + '" aria-label="Perbesar foto">' +
-          '<img src="' + url + '" alt="Foto perjalanan Ilham dan Mariatul" loading="lazy" decoding="async"></button>';
+    function makeRow(list, h, d, rev) {
+      var cards = list.map(function (u) {
+        return '<button type="button" class="ph" data-src="' + u + '" aria-label="Perbesar foto">' +
+               '<img src="' + u + '" alt="Foto Ilham dan Mariatul" loading="lazy" decoding="async"></button>';
       }).join("");
-      return '<div class="mq' + (reverse ? ' rev' : '') + '"><div class="trk" style="--h:' + height + 'px;--d:' + duration + 's">' + cards + cards + '</div></div>';
+      return '<div class="mq' + (rev ? ' rev' : '') + '"><div class="trk" style="--h:' + h + 'px;--d:' + d + 's">' + cards + cards + '</div></div>';
     }
   }
 
-  // Lightbox Controls
-  var lb = document.getElementById("lightbox");
-  var lbImg = document.getElementById("lb-img");
-  var lbCount = document.getElementById("lb-count");
-
-  function openLightbox(index) {
+  var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lb-img"), lbCount = document.getElementById("lb-count");
+  function openLightbox(i) {
     if (!lb || !galleryUrls.length) return;
-    currentLbIndex = index;
-    updateLightbox();
+    currentLbIndex = i;
+    updateLb();
     lb.classList.add("open");
     lb.setAttribute("aria-hidden", "false");
   }
-
-  function closeLightbox() {
+  function closeLb() {
     if (!lb) return;
     lb.classList.remove("open");
     lb.setAttribute("aria-hidden", "true");
   }
-
-  function updateLightbox() {
-    if (!lbImg || !galleryUrls.length) return;
-    lbImg.src = galleryUrls[currentLbIndex];
+  function updateLb() {
+    if (lbImg) lbImg.src = galleryUrls[currentLbIndex];
     if (lbCount) lbCount.textContent = (currentLbIndex + 1) + " / " + galleryUrls.length;
   }
-
   if (lb) {
-    document.getElementById("lb-close").addEventListener("click", closeLightbox);
-    document.getElementById("lb-prev").addEventListener("click", function () {
-      currentLbIndex = (currentLbIndex - 1 + galleryUrls.length) % galleryUrls.length;
-      updateLightbox();
-    });
-    document.getElementById("lb-next").addEventListener("click", function () {
-      currentLbIndex = (currentLbIndex + 1) % galleryUrls.length;
-      updateLightbox();
-    });
-    lb.addEventListener("click", function (e) {
-      if (e.target === lb) closeLightbox();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (!lb.classList.contains("open")) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") {
-        currentLbIndex = (currentLbIndex - 1 + galleryUrls.length) % galleryUrls.length;
-        updateLightbox();
-      }
-      if (e.key === "ArrowRight") {
-        currentLbIndex = (currentLbIndex + 1) % galleryUrls.length;
-        updateLightbox();
-      }
-    });
+    document.getElementById("lb-close").addEventListener("click", closeLb);
+    document.getElementById("lb-prev").addEventListener("click", function () { currentLbIndex = (currentLbIndex - 1 + galleryUrls.length) % galleryUrls.length; updateLb(); });
+    document.getElementById("lb-next").addEventListener("click", function () { currentLbIndex = (currentLbIndex + 1) % galleryUrls.length; updateLb(); });
+    lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
   }
 
   // ---- Amplop Digital ----
-  var giftToggle = document.getElementById("gift-toggle");
-  var giftPanel = document.getElementById("gift-panel");
+  var giftToggle = document.getElementById("gift-toggle"), giftPanel = document.getElementById("gift-panel");
   if (giftPanel && Array.isArray(CONFIG.gifts) && CONFIG.gifts.length > 0) {
     giftPanel.innerHTML = CONFIG.gifts.map(function (g) {
-      return '<div class="gift-card"><div><div class="gift-bank">' + g.bank +
-        '</div><div class="gift-num">' + g.number +
-        '</div><div class="gift-name">a.n. ' + g.name +
-        '</div></div><button type="button" class="gift-copy" data-copy="' + g.number + '">Salin Nomor</button></div>';
+      return '<div class="gift-card"><div><div class="gift-bank">' + g.bank + '</div><div class="gift-num">' + g.number +
+             '</div><div class="gift-name">a.n. ' + g.name + '</div></div>' +
+             '<button type="button" class="gift-copy" data-copy="' + g.number + '">Salin</button></div>';
     }).join("");
     giftPanel.querySelectorAll(".gift-copy").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        copyText(btn.getAttribute("data-copy"), "Nomor rekening");
-      });
+      btn.addEventListener("click", function () { copyText(btn.getAttribute("data-copy"), "Nomor rekening"); });
     });
   } else if (giftPanel) {
     giftPanel.innerHTML = '<div class="gift-card"><div><div class="gift-bank">Segera Hadir</div><div class="gift-name">Informasi amplop digital akan segera ditambahkan.</div></div></div>';
   }
-
   if (giftToggle && giftPanel) {
     giftToggle.addEventListener("click", function () {
-      var isHidden = giftPanel.hasAttribute("hidden");
-      if (isHidden) {
-        giftPanel.removeAttribute("hidden");
-        giftToggle.textContent = "Sembunyikan Tanda Kasih";
-      } else {
-        giftPanel.setAttribute("hidden", "");
-        giftToggle.textContent = "Lihat Tanda Kasih";
-      }
+      var hid = giftPanel.hasAttribute("hidden");
+      if (hid) { giftPanel.removeAttribute("hidden"); giftToggle.textContent = "Tutup Tanda Kasih"; }
+      else { giftPanel.setAttribute("hidden", ""); giftToggle.textContent = "Amplop Digital"; }
     });
   }
 
-  // ---- RSVP & Wish Wall (localStorage + WhatsApp) ----
+  // ---- RSVP & Wish Wall + Confetti ----
   var STORAGE_KEY = "undangan_ilham_maya_wishes_v1";
   var wishListEl = document.getElementById("wish-list");
-
-  function loadWishes() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (err) {
-      return [];
-    }
-  }
-
-  function saveWishes(list) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch (err) {}
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
-    });
-  }
-
+  function loadWishes() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) { return []; } }
+  function saveWishes(l) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function renderWishes() {
     if (!wishListEl) return;
     var list = loadWishes();
-    if (!list.length) {
-      wishListEl.innerHTML = '<p class="wish-empty">Jadilah yang pertama mengirimkan doa &amp; ucapan untuk Ilham &amp; Mariatul.</p>';
-      return;
-    }
-    wishListEl.innerHTML = list.map(function (item) {
-      var isYes = item.status === "Hadir";
-      return '<div class="wish-item"><div class="wish-head"><span class="wish-name">' +
-        escapeHtml(item.name) + '</span><span class="wish-badge' + (isYes ? ' yes' : '') + '">' +
-        escapeHtml(item.status) + '</span></div><p class="wish-msg">' + escapeHtml(item.message) + '</p></div>';
+    if (!list.length) { wishListEl.innerHTML = '<p class="wish-empty">Jadilah yang pertama mengirim doa &amp; ucapan.</p>'; return; }
+    wishListEl.innerHTML = list.map(function (it) {
+      return '<div class="wish-item"><div class="wish-head"><span class="wish-name">' + esc(it.name) +
+             '</span><span class="wish-badge">' + esc(it.status) + '</span></div><p class="wish-msg">' + esc(it.message) + '</p></div>';
     }).join("");
   }
   renderWishes();
 
-  function waUrl(msg) {
-    var t = encodeURIComponent(msg);
-    return CONFIG.waNumber ? "https://wa.me/" + CONFIG.waNumber + "?text=" + t : "https://wa.me/?text=" + t;
+  function launchConfetti() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.createElement("canvas");
+    c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90";
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    document.body.appendChild(c);
+    var ctx = c.getContext("2d"), cols = ["#c4a162", "#9cb9d6", "#fdfaf3", "#172544"];
+    var ps = [];
+    for (var i = 0; i < 55; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 5;
+      ps.push({ x: c.width / 2, y: c.height * 0.55, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4, w: 5 + Math.random() * 4, h: 3 + Math.random() * 3, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.2, col: cols[i % cols.length], l: 1 });
+    }
+    var f = 0;
+    function step() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      var alive = false;
+      ps.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.r += p.vr; p.l -= 0.014;
+        if (p.l > 0) { alive = true; ctx.save(); ctx.globalAlpha = p.l; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
+      });
+      if (alive && ++f < 110) requestAnimationFrame(step); else c.remove();
+    }
+    requestAnimationFrame(step);
   }
 
   var rsvpForm = document.getElementById("rsvp-form");
@@ -466,449 +305,427 @@ var CONFIG = {
       var name = (document.getElementById("rsvp-name").value || "").trim() || guest;
       var status = document.getElementById("rsvp-status").value;
       var count = document.getElementById("rsvp-count").value;
-      var message = (document.getElementById("rsvp-msg").value || "").trim();
-
-      if (message) {
+      var msg = (document.getElementById("rsvp-msg").value || "").trim();
+      if (msg) {
         var list = loadWishes();
-        list.unshift({ name: name, status: status, count: count, message: message, ts: Date.now() });
-        saveWishes(list.slice(0, 50));
+        list.unshift({ name: name, status: status, count: count, message: msg });
+        saveWishes(list.slice(0, 40));
         renderWishes();
       }
-
-      var waText = "Halo, saya " + name + ". Konfirmasi kehadiran: " + status +
+      var wa = "https://wa.me/" + CONFIG.waNumber + "?text=" + encodeURIComponent(
+        "Halo, saya " + name + ". Konfirmasi kehadiran: " + status +
         (status === "Hadir" ? " (" + count + " orang)" : "") +
-        " untuk pernikahan " + CONFIG.coupleShort + "." +
-        (message ? "\n\nDoa & ucapan: " + message : "");
-
+        " untuk pernikahan " + CONFIG.coupleShort + "." + (msg ? "\n\nDoa: " + msg : "")
+      );
       showToast("Ucapan tersimpan! Membuka WhatsApp...");
       launchConfetti();
-      setTimeout(function () {
-        window.open(waUrl(waText), "_blank", "noopener");
-      }, 650);
-
+      setTimeout(function () { window.open(wa, "_blank", "noopener"); }, 650);
       document.getElementById("rsvp-msg").value = "";
     });
   }
 
-  // ---- Subtle Floating Gold-Dust Particles ----
-  function initParticles() {
-    var canvas = document.getElementById("petals");
-    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var ctx = canvas.getContext("2d");
-    var w, h;
-    var dots = [];
-    var count = 26;
+  // ---- Atmospheric Canvas: Falling Petals, Drifting Clouds & Flying Birds ----
+  var triggerChapterSweep = function () {};
+  (function initAtmosphere() {
+    var cv = document.getElementById("petals");
+    if (!cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var ctx = cv.getContext("2d"), w, h;
+    var petals = [], birds = [], clouds = [];
+    var petalColors = ["rgba(253,249,240,", "rgba(182,208,232,", "rgba(214,190,140,", "rgba(244,236,220,"];
 
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener("resize", resize);
+    function rs() { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; }
+    rs();
+    window.addEventListener("resize", rs);
 
-    for (var i = 0; i < count; i++) {
-      dots.push({
+    function spawnPetal(top) {
+      return {
         x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1 + Math.random() * 2.1,
-        vy: 0.18 + Math.random() * 0.35,
-        vx: (Math.random() - 0.5) * 0.25,
-        a: 0.2 + Math.random() * 0.45,
-        phase: Math.random() * Math.PI * 2
-      });
+        y: top ? -16 - Math.random() * 80 : Math.random() * h,
+        rx: 3.5 + Math.random() * 4.5,
+        ry: 2 + Math.random() * 2.8,
+        vy: 0.45 + Math.random() * 0.75,
+        vx: -0.35 + Math.random() * 0.8,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.03,
+        sway: Math.random() * 6.28,
+        a: 0.45 + Math.random() * 0.4,
+        col: petalColors[Math.floor(Math.random() * petalColors.length)]
+      };
     }
+
+    function spawnBird(fromLeft, yBase) {
+      return {
+        x: fromLeft ? -40 - Math.random() * 80 : w + 40 + Math.random() * 80,
+        y: (yBase !== undefined ? yBase : h * (0.14 + Math.random() * 0.34)) + (Math.random() - 0.5) * 44,
+        vx: (fromLeft ? 1 : -1) * (1.4 + Math.random() * 1.1),
+        vy: -0.18 + Math.random() * 0.25,
+        size: 6 + Math.random() * 5,
+        flap: Math.random() * 6.28,
+        a: 0.42 + Math.random() * 0.32
+      };
+    }
+
+    function spawnCloud(initial) {
+      var cw = 160 + Math.random() * 220;
+      return {
+        x: initial ? Math.random() * w : -cw - 40,
+        y: h * (0.08 + Math.random() * 0.58),
+        w: cw,
+        h: 42 + Math.random() * 48,
+        vx: 0.18 + Math.random() * 0.22,
+        a: 0.12 + Math.random() * 0.14,
+        boost: 0
+      };
+    }
+
+    for (var i = 0; i < 18; i++) petals.push(spawnPetal(false));
+    for (var j = 0; j < 4; j++) clouds.push(spawnCloud(true));
+
+    // Called every time the invitation moves into a new chapter!
+    triggerChapterSweep = function (chapterIdx) {
+      var fromLeft = chapterIdx % 2 === 1;
+      var count = 3;
+      for (var k = 0; k < count; k++) {
+        birds.push(spawnBird(fromLeft, h * (0.16 + Math.random() * 0.28)));
+      }
+      // Extra petal breeze burst
+      for (var m = 0; m < 8; m++) {
+        var np = spawnPetal(true);
+        np.vy += 0.9 + Math.random() * 0.8;
+        np.vx += fromLeft ? 1.2 : -1.2;
+        petals.push(np);
+      }
+      if (petals.length > 42) petals.splice(0, petals.length - 42);
+      // Soft passing cloud wisp across the screen
+      var c = spawnCloud(false);
+      c.x = fromLeft ? -c.w : w + 40;
+      c.vx = (fromLeft ? 1 : -1) * (1.8 + Math.random() * 1.1);
+      c.a = 0.24;
+      c.boost = 1;
+      clouds.push(c);
+      if (clouds.length > 8) clouds.shift();
+    };
 
     function draw() {
       ctx.clearRect(0, 0, w, h);
-      dots.forEach(function (d) {
-        d.y += d.vy;
-        d.x += d.vx + Math.sin(d.phase) * 0.15;
-        d.phase += 0.015;
-        if (d.y > h + 10) { d.y = -10; d.x = Math.random() * w; }
-        if (d.x > w + 10) d.x = -10;
-        if (d.x < -10) d.x = w + 10;
 
+      // Soft misty drifting clouds
+      for (var ci = clouds.length - 1; ci >= 0; ci--) {
+        var cl = clouds[ci];
+        cl.x += cl.vx;
+        if (cl.boost) {
+          cl.a *= 0.996;
+          if (cl.a < 0.02 || cl.x > w + cl.w + 80 || cl.x < -cl.w - 80) { clouds.splice(ci, 1); continue; }
+        } else if (cl.x > w + cl.w) {
+          cl.x = -cl.w;
+        }
+        var grad = ctx.createRadialGradient(cl.x, cl.y, cl.h * 0.1, cl.x, cl.y, cl.w * 0.55);
+        grad.addColorStop(0, "rgba(253, 250, 243, " + cl.a.toFixed(3) + ")");
+        grad.addColorStop(1, "rgba(253, 250, 243, 0)");
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(223, 197, 148, " + d.a + ")";
+        ctx.ellipse(cl.x, cl.y, cl.w * 0.55, cl.h * 0.65, 0, 0, 6.28);
         ctx.fill();
-      });
+      }
+
+      // Falling & swaying botanical petals
+      for (var pi = petals.length - 1; pi >= 0; pi--) {
+        var pt = petals[pi];
+        pt.y += pt.vy;
+        pt.x += pt.vx + Math.sin(pt.sway) * 0.45;
+        pt.sway += 0.022;
+        pt.rot += pt.vr;
+        if (pt.y > h + 20) {
+          if (petals.length > 20) { petals.splice(pi, 1); continue; }
+          petals[pi] = spawnPetal(true);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.fillStyle = pt.col + pt.a.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pt.rx, pt.ry, 0, 0, 6.28);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Graceful flying birds gliding across the mountains
+      for (var bi = birds.length - 1; bi >= 0; bi--) {
+        var b = birds[bi];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.flap += 0.15;
+        if (b.x > w + 100 || b.x < -100 || b.y < -80) { birds.splice(bi, 1); continue; }
+        var wing = Math.sin(b.flap) * (b.size * 0.72);
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.strokeStyle = "rgba(23, 37, 68, " + b.a.toFixed(2) + ")";
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-b.size, wing);
+        ctx.quadraticCurveTo(-b.size * 0.35, -Math.abs(wing) * 0.35 - 2, 0, 0);
+        ctx.quadraticCurveTo(b.size * 0.35, -Math.abs(wing) * 0.35 - 2, b.size, wing);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);
-  }
-  initParticles();
+  })();
 
-  // ---- 3D Z-Depth Scene Engine ("Masuk ke Dalam") + 4-Layer World Parallax ----
-  var scenes = Array.prototype.slice.call(document.querySelectorAll("main.stage .scene"));
-  var dotsWrap = document.getElementById("scene-dots");
-  var progressBar = document.getElementById("scroll-progress");
-  var world = document.getElementById("world");
+  // =========================================================================
+  // CONTINUOUS SCROLL-SCRUBBED CAMERA & MORPH ENGINE (0.00 -> 1.00)
+  // =========================================================================
   var wSky = document.getElementById("w-sky");
   var wVenue = document.getElementById("w-venue");
-  var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var currentScene = 0;
-  var isTransitioning = false;
-  var gateOpened = false;
+  var wBoatWrap = document.getElementById("w-boat-wrap");
+  var wLotusL = document.getElementById("w-lotus-l");
+  var wLotusR = document.getElementById("w-lotus-r");
+  var wGarland = document.getElementById("w-garland");
+  var wFlowersL = document.getElementById("w-flowers-l");
+  var wFlowersR = document.getElementById("w-flowers-r");
+  var wMist = document.getElementById("w-mist");
+  var progressBar = document.getElementById("scroll-progress");
 
-  function updateWorldDepth() {
-    if (!world || !scenes.length) return;
-    var activeTheme = scenes[currentScene] ? scenes[currentScene].getAttribute("data-theme") : "hero";
+  var chapters = [
+    { el: document.getElementById("ch-hero"),      inStart: -0.08, peakA: 0.0,  peakB: 0.08, outEnd: 0.16, dx: 0,  dy: -24 },
+    { el: document.getElementById("ch-kutipan"),   inStart: 0.12,  peakA: 0.19, peakB: 0.25, outEnd: 0.33, dx: 30, dy: 0 },
+    { el: document.getElementById("ch-mempelai"),  inStart: 0.29,  peakA: 0.36, peakB: 0.43, outEnd: 0.51, dx: -30, dy: 0 },
+    { el: document.getElementById("ch-countdown"), inStart: 0.47,  peakA: 0.53, peakB: 0.59, outEnd: 0.66, dx: 0,  dy: 22 },
+    { el: document.getElementById("ch-galeri"),    inStart: 0.62,  peakA: 0.68, peakB: 0.74, outEnd: 0.81, dx: 26, dy: 0 },
+    { el: document.getElementById("ch-acara"),     inStart: 0.77,  peakA: 0.82, peakB: 0.88, outEnd: 0.94, dx: -24, dy: 0 },
+    { el: document.getElementById("ch-rsvp"),      inStart: 0.90,  peakA: 0.95, peakB: 1.0,  outEnd: 1.08, dx: 0,  dy: 22 }
+  ];
 
-    world.classList.remove("deep", "deep-dark", "deep-light");
-    if (currentScene >= 1) {
-      world.classList.add("deep");
-    }
-    if (activeTheme === "dark") {
-      world.classList.add("deep-dark");
-    } else if (activeTheme === "light") {
-      world.classList.add("deep-light");
-    }
+  // Camera keyframes across the ONE shared painted Moonlit Garden Sanctuary
+  var camKeys = [
+    { p: 0.00, sx: 0,  sy: 0,  ss: 1.04, vx: 0,  vy: 0,  vs: 0.98, gy: 0,  gs: 1.0,  mist: 0.0  }, // Hero (wide sanctuary)
+    { p: 0.21, sx: -4, sy: 4,  ss: 1.18, vx: -6, vy: 8,  vs: 1.08, gy: -4, gs: 1.04, mist: 0.52 }, // Kutipan (moon & sky right)
+    { p: 0.39, sx: 5,  sy: -2, ss: 1.24, vx: 5,  vy: 4,  vs: 1.16, gy: -8, gs: 1.08, mist: 0.68 }, // Mempelai (gazebo side left)
+    { p: 0.56, sx: 0,  sy: -4, ss: 1.32, vx: 0,  vy: 1,  vs: 1.28, gy: -14, gs: 1.12, mist: 0.58 }, // Countdown (zoom into gazebo lantern)
+    { p: 0.71, sx: -6, sy: -3, ss: 1.26, vx: -7, vy: 5,  vs: 1.18, gy: -10, gs: 1.06, mist: 0.66 }, // Galeri (pan right across garden)
+    { p: 0.85, sx: 5,  sy: -6, ss: 1.28, vx: 6,  vy: -5, vs: 1.2,  gy: -16, gs: 1.1,  mist: 0.72 }, // Acara (lake edge reflection)
+    { p: 1.00, sx: 0,  sy: 0,  ss: 1.08, vx: 0,  vy: 0,  vs: 1.0,  gy: 0,   gs: 1.0,  mist: 0.62 }  // RSVP & Penutup (serene pullback)
+  ];
 
-    // Spatial camera coordinates (pan left / right / depth across the ONE shared sanctuary!)
-    var camera = [
-      { sx: 0,  sy: 0,  ss: 1.12, vx: 0,  vy: 0,  vs: 0.98 }, // 0 Hero (Center sanctuary)
-      { sx: -4, sy: -1, ss: 1.18, vx: -5, vy: 2,  vs: 1.06 }, // 1 Kutipan (Pan RIGHT)
-      { sx: 4,  sy: -2, ss: 1.2,  vx: 5,  vy: 4,  vs: 1.08 }, // 2 Mempelai (Pan LEFT)
-      { sx: 0,  sy: -3, ss: 1.24, vx: 0,  vy: 6,  vs: 1.12 }, // 3 Countdown (Depth center)
-      { sx: -5, sy: -2, ss: 1.22, vx: -6, vy: 5,  vs: 1.1  }, // 4 Galeri (Pan RIGHT)
-      { sx: 5,  sy: -2, ss: 1.22, vx: 6,  vy: 5,  vs: 1.12 }, // 5 Detail Acara (Pan LEFT)
-      { sx: -4, sy: -3, ss: 1.24, vx: -4, vy: 7,  vs: 1.14 }, // 6 Amplop (Pan RIGHT)
-      { sx: 0,  sy: -4, ss: 1.26, vx: 0,  vy: 8,  vs: 1.16 }  // 7 RSVP & Penutup (Center)
-    ];
-    var cam = camera[currentScene] || camera[0];
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
 
-    if (!prefersReduced) {
-      if (wSky) {
-        wSky.style.transform = "translate3d(" + cam.sx + "%, " + cam.sy + "%, 0) scale(" + cam.ss + ")";
+  function sampleCam(p) {
+    for (var i = 0; i < camKeys.length - 1; i++) {
+      var a = camKeys[i], b = camKeys[i + 1];
+      if (p >= a.p && p <= b.p) {
+        var t = (p - a.p) / (b.p - a.p);
+        return {
+          sx: lerp(a.sx, b.sx, t), sy: lerp(a.sy, b.sy, t), ss: lerp(a.ss, b.ss, t),
+          vx: lerp(a.vx, b.vx, t), vy: lerp(a.vy, b.vy, t), vs: lerp(a.vs, b.vs, t),
+          gy: lerp(a.gy, b.gy, t), gs: lerp(a.gs, b.gs, t), mist: lerp(a.mist, b.mist, t)
+        };
       }
-      if (wVenue) {
-        wVenue.style.transform = "translate3d(calc(-50% + " + cam.vx + "%), " + cam.vy + "%, 0) scale(" + cam.vs + ")";
+    }
+    return camKeys[camKeys.length - 1];
+  }
+
+  var targetP = 0, smoothP = 0;
+  var dockBtns = document.querySelectorAll(".dock button[data-p]");
+  var gateOpenProgress = 0;
+  var gateWasOpened = false;
+  var autoPlay = false;
+  var lastBestIdx = -1;
+  var autoBtn = document.getElementById("autoplay-btn");
+
+  function setAutoPlay(on) {
+    autoPlay = !!on;
+    if (autoBtn) {
+      autoBtn.classList.toggle("paused", !autoPlay);
+      autoBtn.textContent = autoPlay ? "❚❚ Jeda" : "▶ Putar";
+      autoBtn.setAttribute("aria-label", autoPlay ? "Jeda auto play" : "Mulai auto play");
+    }
+  }
+
+  if (autoBtn) {
+    autoBtn.addEventListener("click", function () {
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (!autoPlay && window.scrollY >= maxScroll - 8) {
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
-    }
-  }
-
-  // Build vertical progress dots
-  if (dotsWrap && scenes.length) {
-    dotsWrap.innerHTML = scenes.map(function (sc, idx) {
-      var label = sc.getAttribute("data-label") || ("Babak " + (idx + 1));
-      return '<button type="button" class="scene-dot' + (idx === 0 ? ' active' : '') +
-        '" data-idx="' + idx + '" aria-label="Ke ' + label + '" title="' + label + '"></button>';
-    }).join("");
-    dotsWrap.querySelectorAll(".scene-dot").forEach(function (dot) {
-      dot.addEventListener("click", function () {
-        goToScene(Number(dot.getAttribute("data-idx")));
-      });
+      setAutoPlay(!autoPlay);
     });
   }
 
-  function revealSceneChildren(sceneEl, show) {
-    var items = sceneEl.querySelectorAll(".reveal, .reveal-left, .reveal-right, .reveal-zoom");
-    items.forEach(function (el) {
-      if (show) el.classList.add("in");
-      else el.classList.remove("in");
-    });
-  }
+  // Pause auto-play gracefully when user touches/scrolls/interacts so it never fights them
+  ["wheel", "touchstart", "pointerdown"].forEach(function (ev) {
+    window.addEventListener(ev, function (e) {
+      if (e.target && e.target.closest && (e.target.closest("#autoplay-btn") || e.target.closest("#seal"))) return;
+      if (autoPlay && gateWasOpened) setAutoPlay(false);
+    }, { passive: true });
+  });
 
-  function updateProgressUI() {
-    if (progressBar && scenes.length) {
-      var ratio = (currentScene + 1) / scenes.length;
-      progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
-    }
-    if (dotsWrap) {
-      dotsWrap.querySelectorAll(".scene-dot").forEach(function (dot, i) {
-        dot.classList.toggle("active", i === currentScene);
-      });
-    }
-    var activeId = scenes[currentScene] ? scenes[currentScene].id : "";
-    document.querySelectorAll(".dock a[data-scene-target]").forEach(function (a) {
-      var target = a.getAttribute("data-scene-target");
-      a.classList.toggle("active", target === activeId);
-    });
-  }
-
-  function goToScene(nextIdx) {
-    if (!scenes.length) return;
-    nextIdx = Math.max(0, Math.min(scenes.length - 1, nextIdx));
-    if (nextIdx === currentScene || isTransitioning) return;
-
-    isTransitioning = true;
-    currentScene = nextIdx;
-
-    scenes.forEach(function (sc, i) {
-      sc.classList.remove("before", "active", "after");
-      if (i < currentScene) {
-        sc.classList.add("before");
-        revealSceneChildren(sc, false);
-      } else if (i === currentScene) {
-        sc.classList.add("active");
-        var inner = sc.querySelector(".scene-inner");
-        if (inner) inner.scrollTop = 0;
-        setTimeout(function () { revealSceneChildren(sc, true); }, 180);
+  function renderFrame() {
+    // Auto-play gentle cinematic glide when untouched
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (autoPlay && gateWasOpened && !(lb && lb.classList.contains("open"))) {
+      var nextY = (window.scrollY || window.pageYOffset || 0) + (maxScroll / 3100); // ~52s smooth full journey
+      if (nextY >= maxScroll) {
+        window.scrollTo(0, maxScroll);
+        setAutoPlay(false);
       } else {
-        sc.classList.add("after");
-        revealSceneChildren(sc, false);
+        window.scrollTo(0, nextY);
       }
-    });
-
-    updateProgressUI();
-    updateWorldDepth();
-
-    setTimeout(function () {
-      isTransitioning = false;
-    }, prefersReduced ? 50 : 1150);
-  }
-
-  function canInnerScroll(dir) {
-    var sc = scenes[currentScene];
-    if (!sc) return false;
-    var inner = sc.querySelector(".scene-inner");
-    if (!inner) return false;
-    var maxScroll = inner.scrollHeight - inner.clientHeight;
-    if (maxScroll <= 6) return false;
-    if (dir > 0) return inner.scrollTop < maxScroll - 6;
-    if (dir < 0) return inner.scrollTop > 6;
-    return false;
-  }
-
-  // Next-scene cue buttons inside each scene
-  document.querySelectorAll("[data-goto-next]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      goToScene(currentScene + 1);
-    });
-  });
-
-  // Dock quick jump links
-  document.querySelectorAll(".dock a[data-scene-target]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      var targetId = a.getAttribute("data-scene-target");
-      var idx = scenes.findIndex(function (sc) { return sc.id === targetId; });
-      if (idx >= 0) goToScene(idx);
-    });
-  });
-
-  // Mouse wheel navigation (debounced)
-  var wheelLock = 0;
-  window.addEventListener("wheel", function (e) {
-    if (!gateOpened || (lb && lb.classList.contains("open"))) return;
-    if (Math.abs(e.deltaY) < 18) return;
-    var dir = e.deltaY > 0 ? 1 : -1;
-    if (canInnerScroll(dir)) return;
-    var now = Date.now();
-    if (now - wheelLock < 1100) return;
-    wheelLock = now;
-    goToScene(currentScene + dir);
-  }, { passive: true });
-
-  // Touch swipe navigation for mobile
-  var touchStartY = 0;
-  var touchStartX = 0;
-  window.addEventListener("touchstart", function (e) {
-    if (!gateOpened || !e.touches.length) return;
-    touchStartY = e.touches[0].clientY;
-    touchStartX = e.touches[0].clientX;
-  }, { passive: true });
-
-  window.addEventListener("touchend", function (e) {
-    if (!gateOpened || (lb && lb.classList.contains("open")) || !e.changedTouches.length) return;
-    // Ignore horizontal marquee swipes inside gallery photos
-    if (e.target.closest && e.target.closest(".mq")) return;
-    var dy = touchStartY - e.changedTouches[0].clientY;
-    var dx = touchStartX - e.changedTouches[0].clientX;
-    if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
-    var dir = dy > 0 ? 1 : -1;
-    if (canInnerScroll(dir)) return;
-    goToScene(currentScene + dir);
-  }, { passive: true });
-
-  // Keyboard navigation
-  document.addEventListener("keydown", function (e) {
-    if (!gateOpened || (lb && lb.classList.contains("open"))) return;
-    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-    if (tag === "input" || tag === "textarea" || tag === "select") return;
-    if (e.key === "ArrowDown" || e.key === "PageDown") {
-      e.preventDefault();
-      goToScene(currentScene + 1);
-    } else if (e.key === "ArrowUp" || e.key === "PageUp") {
-      e.preventDefault();
-      goToScene(currentScene - 1);
     }
-  });
 
-  function observeReveals() {
-    if (scenes[0]) revealSceneChildren(scenes[0], true);
-    updateProgressUI();
-    updateWorldDepth();
-  }
+    // Smooth inertial damping so scrolling feels silky-luxury like silk!
+    targetP = clamp01((window.scrollY || window.pageYOffset || 0) / maxScroll);
+    smoothP += (targetP - smoothP) * 0.12;
+    if (Math.abs(targetP - smoothP) < 0.0004) smoothP = targetP;
 
-  function initDockSpy() {
-    updateProgressUI();
-  }
-
-  // ---- Classy Champagne Gold Confetti Burst (RSVP Celebration) ----
-  function launchConfetti() {
-    if (prefersReduced) return;
-    var canvas = document.createElement("canvas");
-    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80";
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    document.body.appendChild(canvas);
-    var ctx = canvas.getContext("2d");
-    var palette = ["#c9a96e", "#dfc594", "#9cb9d6", "#f5efe2", "#ffffff"];
-    var pieces = [];
-    for (var i = 0; i < 64; i++) {
-      var angle = Math.random() * Math.PI * 2;
-      var speed = 3 + Math.random() * 6;
-      pieces.push({
-        x: canvas.width / 2,
-        y: canvas.height * 0.55,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 4.5,
-        w: 5 + Math.random() * 5,
-        h: 3 + Math.random() * 4,
-        rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.2,
-        color: palette[i % palette.length],
-        life: 1
-      });
+    if (gateWasOpened && gateOpenProgress < 1) {
+      gateOpenProgress = Math.min(1, gateOpenProgress + 0.018);
     }
-    var frame = 0;
-    function step() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      var alive = false;
-      pieces.forEach(function (p) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.16;
-        p.rot += p.vr;
-        p.life -= 0.012;
-        if (p.life > 0) {
-          alive = true;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
+
+    var p = smoothP;
+    if (progressBar) progressBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+
+    // Interpolate sanctuary camera
+    var cam = sampleCam(p);
+    if (wSky) wSky.style.transform = "translate3d(" + cam.sx.toFixed(2) + "%, " + cam.sy.toFixed(2) + "%, 0) scale(" + cam.ss.toFixed(3) + ")";
+    if (wVenue) wVenue.style.transform = "translate3d(calc(-50% + " + cam.vx.toFixed(2) + "%), " + cam.vy.toFixed(2) + "%, 0) scale(" + cam.vs.toFixed(3) + ")";
+    if (wGarland) wGarland.style.transform = "translate3d(-50%, " + cam.gy.toFixed(1) + "px, 0) scale(" + cam.gs.toFixed(3) + ")";
+    if (wMist) wMist.style.opacity = cam.mist.toFixed(3);
+
+    // Ornate wedding boat glides gracefully right -> left across the lake with scroll + gentle motion
+    var tNow = performance.now() * 0.001;
+    var boatDrift = Math.sin(tNow * 0.28) * 10;
+    var boatX = lerp(22, -32, p) + boatDrift * 0.2;
+    var boatS = lerp(0.92, 1.06, Math.sin(p * Math.PI));
+    var boatOp = clamp01(1 - Math.max(0, (p - 0.88) / 0.14) * 0.45);
+    if (wBoatWrap) {
+      wBoatWrap.style.transform = "translate3d(calc(-50% + " + boatX.toFixed(2) + "vw), " + (cam.vy * 0.4).toFixed(2) + "%, 0) scale(" + boatS.toFixed(3) + ")";
+      wBoatWrap.style.opacity = boatOp.toFixed(3);
+    }
+
+    // Floating water lotus gentle parallax
+    if (wLotusL) wLotusL.style.transform = "translate3d(" + lerp(0, -14, p).toFixed(1) + "px, " + lerp(0, 12, p).toFixed(1) + "px, 0)";
+    if (wLotusR) wLotusR.style.transform = "scaleX(-1) translate3d(" + lerp(0, -14, p).toFixed(1) + "px, " + lerp(0, 10, p).toFixed(1) + "px, 0)";
+
+    // Lush bottom floral corners breathe outward gently on deeper chapters
+    var flShift = lerp(0, 26, Math.min(1, p * 1.4));
+    var flScale = lerp(1.0, 1.12, p);
+    var flOp = lerp(1.0, 0.72, Math.min(1, Math.max(0, p - 0.18) * 1.4));
+    if (wFlowersL) {
+      wFlowersL.style.transform = "translate3d(" + (-flShift).toFixed(1) + "px, " + (flShift * 0.4).toFixed(1) + "px, 0) scale(" + flScale.toFixed(3) + ")";
+      wFlowersL.style.opacity = flOp.toFixed(3);
+    }
+    if (wFlowersR) {
+      wFlowersR.style.transform = "scaleX(-1) translate3d(" + (-flShift).toFixed(1) + "px, " + (flShift * 0.4).toFixed(1) + "px, 0) scale(" + flScale.toFixed(3) + ")";
+      wFlowersR.style.opacity = flOp.toFixed(3);
+    }
+
+    // Morph each chapter smoothly with blur + drift + opacity (stoppable anywhere!)
+    var bestIdx = 0, bestOp = -1;
+    chapters.forEach(function (ch, idx) {
+      if (!ch.el) return;
+      var op = 0, x = 0, y = 0, blur = 12, scale = 0.94;
+      if (p >= ch.inStart && p <= ch.outEnd) {
+        if (p < ch.peakA) {
+          var tin = easeOut(clamp01((p - ch.inStart) / (ch.peakA - ch.inStart)));
+          op = tin; x = lerp(ch.dx, 0, tin); y = lerp(ch.dy, 0, tin);
+          blur = lerp(11, 0, tin); scale = lerp(0.95, 1, tin);
+        } else if (p <= ch.peakB) {
+          op = 1; x = 0; y = 0; blur = 0; scale = 1;
+        } else {
+          var tout = clamp01((p - ch.peakB) / (ch.outEnd - ch.peakB));
+          op = 1 - tout; x = lerp(0, -ch.dx * 0.7, tout); y = lerp(0, -ch.dy * 0.7, tout);
+          blur = lerp(0, 11, tout); scale = lerp(1, 1.05, tout);
         }
-      });
-      frame++;
-      if (alive && frame < 130) {
-        requestAnimationFrame(step);
-      } else {
-        canvas.remove();
       }
+      ch.el.style.opacity = op.toFixed(3);
+      ch.el.style.filter = blur < 0.2 ? "none" : "blur(" + blur.toFixed(1) + "px)";
+      ch.el.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + scale.toFixed(3) + ")";
+      ch.el.classList.toggle("is-live", op > 0.35);
+      if (op > bestOp) { bestOp = op; bestIdx = idx; }
+    });
+
+    // Trigger birds, falling petals & passing mist cloud on every chapter change!
+    if (gateWasOpened && bestIdx !== lastBestIdx) {
+      if (lastBestIdx !== -1) triggerChapterSweep(bestIdx);
+      lastBestIdx = bestIdx;
     }
-    requestAnimationFrame(step);
+
+    // Sync active dock pill
+    dockBtns.forEach(function (b) {
+      var targetIdx = Number(b.getAttribute("data-ch"));
+      b.classList.toggle("active", targetIdx === bestIdx);
+    });
+
+    requestAnimationFrame(renderFrame);
   }
+  requestAnimationFrame(renderFrame);
+
+  // Quick-jump Dock buttons scroll smoothly to that chapter's timeline point
+  dockBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ratio = parseFloat(btn.getAttribute("data-p")) || 0;
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: ratio * maxScroll, behavior: "smooth" });
+    });
+  });
 
   // ---- Music ----
-  var mus = document.getElementById("mus");
-  var audio = null;
-  var want = false;
-  var fade = null;
-
+  var mus = document.getElementById("mus"), audio = null, want = false, fade = null;
   if (CONFIG.musicSrc) {
-    audio = new Audio(CONFIG.musicSrc);
-    audio.loop = true;
-    audio.volume = 0;
-    audio.preload = "auto";
-    audio.addEventListener("error", function () {
-      if (mus) mus.hidden = true;
-      want = false;
-    });
+    audio = new Audio(CONFIG.musicSrc); audio.loop = true; audio.volume = 0; audio.preload = "auto";
+    audio.addEventListener("error", function () { if (mus) mus.hidden = true; want = false; });
   }
-
   function setUI(on) {
     if (!mus) return;
     mus.classList.toggle("off", !on);
     mus.setAttribute("aria-pressed", String(on));
     mus.setAttribute("aria-label", on ? "Matikan musik" : "Nyalakan musik");
   }
-
   function play() {
     if (!audio) return;
     var p = audio.play();
     (p && p.then ? p : Promise.resolve()).then(function () {
-      want = true;
-      setUI(true);
-      clearInterval(fade);
-      fade = setInterval(function () {
-        if (audio.volume < 0.45) {
-          audio.volume = Math.min(0.5, audio.volume + 0.05);
-        } else {
-          clearInterval(fade);
-        }
-      }, 200);
-    }).catch(function () {
-      want = false;
-      setUI(false);
-    });
+      want = true; setUI(true); clearInterval(fade);
+      fade = setInterval(function () { if (audio.volume < 0.45) audio.volume = Math.min(0.5, audio.volume + 0.05); else clearInterval(fade); }, 200);
+    }).catch(function () { want = false; setUI(false); });
   }
-
-  function pause() {
-    if (!audio) return;
-    clearInterval(fade);
-    audio.pause();
-    want = false;
-    setUI(false);
-  }
-
-  if (mus) {
-    mus.addEventListener("click", function () {
-      if (!audio) return;
-      audio.paused ? play() : pause();
-    });
-  }
-
+  function pause() { if (!audio) return; clearInterval(fade); audio.pause(); want = false; setUI(false); }
+  if (mus) mus.addEventListener("click", function () { if (audio) audio.paused ? play() : pause(); });
   document.addEventListener("visibilitychange", function () {
     if (!audio) return;
-    if (document.hidden) { audio.pause(); }
-    else if (want) { audio.play().catch(function () {}); }
+    if (document.hidden) audio.pause(); else if (want) audio.play().catch(function () {});
   });
-
-  function startMusic() {
-    if (audio && !audio.error) {
-      if (mus) mus.hidden = false;
-      play();
-    }
-  }
 
   // ---- Gate Opening ----
   var gate = document.getElementById("gate");
-  var main = document.getElementById("main");
+  var chaptersWrap = document.getElementById("chapters");
   var dock = document.getElementById("dock");
   var opening = false;
 
   document.getElementById("seal").addEventListener("click", function () {
     if (opening) return;
     opening = true;
-
     gate.classList.add("open");
-    startMusic();
+    if (audio && !audio.error) { if (mus) mus.hidden = false; play(); }
     buildGallery();
 
     setTimeout(function () {
-      if (world) {
-        world.classList.add("awake");
-        world.classList.add("parted");
-      }
-      main.classList.add("show");
-      observeReveals();
+      gateWasOpened = true;
+      chaptersWrap.classList.add("show");
     }, 650);
 
     setTimeout(function () {
       gate.classList.add("done");
-    }, 1850);
-
-    setTimeout(function () {
-      gateOpened = true;
       document.body.classList.remove("locked");
       if (dock) dock.classList.add("show");
-      if (dotsWrap) dotsWrap.classList.add("show");
-      initDockSpy();
-    }, 2200);
+      if (autoBtn) { autoBtn.hidden = false; setAutoPlay(true); }
+      triggerChapterSweep(0);
+    }, 1850);
   });
 })();
